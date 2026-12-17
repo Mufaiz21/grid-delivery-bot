@@ -1,0 +1,15 @@
+# Virtual environment (recreate with: pip install -r requirements.txt)
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Editor / OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Generated output (plots, GIFs) - kept out until final results are ready
+outputs/
