@@ -13,6 +13,13 @@ COLS = len(env.grid[0])
 ALPHA = 0.1   # learning rate: how big a nudge each update makes
 GAMMA = 0.9   # discount: how much future rewards count
 
+# Training settings
+EPISODES = 2000        # how many games to train on
+MAX_STEPS = 100        # give up a game after this many moves
+EPSILON_START = 1.0    # explore all the time at first...
+EPSILON_MIN = 0.05     # ...but always keep a little exploring
+EPSILON_DECAY = 0.995  # shrink epsilon a little after every game
+
 # The Q-table: one score for every (row, col, has_package, action)
 q_table = np.zeros((ROWS, COLS, 2, len(actions)))
 
@@ -49,25 +56,71 @@ def update(state, action, reward, next_state, done):
     q_table[state][action] = old_score + ALPHA * (target - old_score)
 
 
-# ---- Test 1: the same good move, 5 times ----
-print("Test 1: from (1, 4), move right onto P")
-for i in range(5):
-    env.reset()
-    env.robot = (1, 4)          # teleport next to P (just for testing)
-    state = get_state(env)
-    _, reward, done = env.move("right")
-    next_state = get_state(env)
-    update(state, 3, reward, next_state, done)
-    print("  try", i + 1, "| reward:", round(reward, 1),
-          "| score for 'right' at (1, 4):", round(q_table[state][3], 3))
+def train():
+    """Play many games, learning after every move."""
+    epsilon = EPSILON_START
+    scores = []          # total score of every game
+    delivered = 0        # deliveries in the current block of 200 games
 
-# ---- Test 2: the good news spreads one square back ----
-print("Test 2: from (1, 3), move right onto (1, 4)")
-env.reset()
-env.robot = (1, 3)
-state = get_state(env)
-_, reward, done = env.move("right")
-next_state = get_state(env)
-update(state, 3, reward, next_state, done)
-print("  reward:", round(reward, 1),
-      "| score for 'right' at (1, 3):", round(q_table[state][3], 3))
+    for episode in range(EPISODES):
+        env.reset()
+        state = get_state(env)
+        total = 0
+        done = False
+
+        for step in range(MAX_STEPS):
+            action = choose_action(state, epsilon)
+            _, reward, done = env.move(actions[action])
+            next_state = get_state(env)
+
+            update(state, action, reward, next_state, done)
+
+            state = next_state
+            total += reward
+            if done:
+                break
+
+        scores.append(total)
+        if done and env.robot == env.find("G"):
+            delivered += 1
+
+        # Explore a bit less next game
+        epsilon = max(EPSILON_MIN, epsilon * EPSILON_DECAY)
+
+        # Progress report every 200 games
+        if (episode + 1) % 200 == 0:
+            average = sum(scores[-200:]) / 200
+            print("Games", episode - 198, "-", episode + 1,
+                  "| avg score:", round(average, 1),
+                  "| delivered:", delivered, "/ 200",
+                  "| epsilon:", round(epsilon, 2))
+            delivered = 0
+
+    return scores
+
+
+def play_one_game():
+    """Play one game using only the notebook (no exploring) and show it."""
+    env.reset()
+    state = get_state(env)
+    total = 0
+    path = []
+
+    for step in range(MAX_STEPS):
+        action = choose_action(state, 0.0)
+        _, reward, done = env.move(actions[action])
+        state = get_state(env)
+        total += reward
+        path.append(actions[action])
+        if done:
+            break
+
+    print("Path:", path)
+    print("Moves:", len(path), "| Total score:", round(total, 1))
+    env.draw()
+
+
+train()
+print()
+print("---- Trained robot, one game, no exploring ----")
+play_one_game()
