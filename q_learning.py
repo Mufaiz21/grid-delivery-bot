@@ -1,4 +1,5 @@
 
+import random
 import numpy as np
 from grid_env import GridEnv, ACTIONS
 
@@ -18,18 +19,28 @@ def get_state(env):
     return (r, c, int(env.has_package))
 
 
-# ---- Look at the empty Q-table ----
-print("Q-table shape:", q_table.shape)
-print("Numbers inside:", q_table.size)
+def choose_action(state, epsilon):
+    """Epsilon-greedy: explore with chance epsilon, else pick the best move."""
+    # Explore: a random move
+    if random.random() < epsilon:
+        return random.randrange(len(actions))
 
+    # Exploit: the move with the highest score (random pick if there's a tie)
+    scores = q_table[state]
+    best_moves = np.flatnonzero(scores == scores.max())
+    return random.choice(best_moves)
+
+
+# ---- Test choose_action ----
 state = get_state(env)
-print("Start state:", state)
-print("Q-values here:", q_table[state])
 
-# Walk to P and look again
-for action in ["right", "right", "down", "right", "right", "right"]:
-    env.move(action)
+# Pretend the robot already learned that "right" is good from S
+q_table[state][3] = 5.0
+print("Scores at S:", q_table[state])
 
-state = get_state(env)
-print("State on P:", state)
-print("Q-values here:", q_table[state])
+for epsilon in [1.0, 0.1, 0.0]:
+    counts = {"up": 0, "down": 0, "left": 0, "right": 0}
+    for i in range(1000):
+        a = choose_action(state, epsilon)
+        counts[actions[a]] += 1
+    print("epsilon", epsilon, "->", counts)
