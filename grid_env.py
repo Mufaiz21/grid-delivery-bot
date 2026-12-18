@@ -1,4 +1,3 @@
-
 # How each action changes (row, col)
 ACTIONS = {
     "up": (-1, 0),
@@ -6,6 +5,12 @@ ACTIONS = {
     "left": (0, -1),
     "right": (0, 1),
 }
+
+# Rewards: the score the robot gets for what happens on a move
+STEP_REWARD = -0.2      # every move costs a little (be quick!)
+PICKUP_REWARD = 10      # picked up the package
+DELIVER_REWARD = 10     # delivered the package to G
+TRAP_REWARD = -10       # fell in a trap
 
 
 class GridEnv:
@@ -49,44 +54,54 @@ class GridEnv:
             print(line)
 
     def move(self, action):
-        """Try an action. Update the robot's position and return it."""
+        """Try an action. Return (position, reward, done)."""
         dr, dc = ACTIONS[action]
         new_r = self.robot[0] + dr
         new_c = self.robot[1] + dc
 
+        # Every move costs a little, even a bump into a wall
+        reward = STEP_REWARD
+
         # Rule 1: can't walk off the map
         if new_r < 0 or new_r >= len(self.grid) or new_c < 0 or new_c >= len(self.grid[0]):
-            return self.robot
+            return self.robot, reward, self.done
 
         # Rule 2: can't walk through walls
         if self.grid[new_r][new_c] == "#":
-            return self.robot
+            return self.robot, reward, self.done
 
         self.robot = (new_r, new_c)
 
-        # Rule 3: stepping on P picks up the package
-        if self.robot == self.find("P"):
+        # Rule 3: stepping on P picks up the package (bonus only the first time)
+        if self.robot == self.find("P") and not self.has_package:
             self.has_package = True
+            reward += PICKUP_REWARD
 
         # Rule 4: stepping on G WITH the package = delivered, game over
         if self.robot == self.find("G") and self.has_package:
             self.done = True
+            reward += DELIVER_REWARD
 
         # Rule 5: stepping on a trap = robot is lost, game over
         if self.grid[new_r][new_c] == "T":
             self.done = True
+            reward += TRAP_REWARD
 
-        return self.robot
+        return self.robot, reward, self.done
 
 
 # ---- Test drive ----
 env = GridEnv()
+total = 0
 
-# Walk straight into the trap at (3, 2)
-path = ["down", "down", "right", "right", "down"]
+# Walk to P, then down to G (the delivery path)
+path = ["right", "right", "down", "right", "right", "right",
+        "down", "down", "down", "down"]
 
 for action in path:
-    env.move(action)
-    print(action, "->", env.robot, "| package:", env.has_package, "| done:", env.done)
+    robot, reward, done = env.move(action)
+    total += reward
+    print(action, "->", robot, "| reward:", round(reward, 1), "| done:", done)
 
+print("Total score:", round(total, 1))
 env.draw()
