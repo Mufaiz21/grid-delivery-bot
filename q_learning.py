@@ -120,7 +120,50 @@ def play_one_game():
     env.draw()
 
 
+def evaluate(epsilon, games=500):
+    """Play many games WITHOUT learning. Return (average, delivered, trapped, timed_out)."""
+    scores = []
+    delivered = 0
+    trapped = 0
+    timed_out = 0
+
+    for game in range(games):
+        env.reset()
+        state = get_state(env)
+        total = 0
+        done = False
+
+        for step in range(MAX_STEPS):
+            action = choose_action(state, epsilon)
+            _, reward, done = env.move(actions[action])
+            state = get_state(env)
+            total += reward
+            if done:
+                break
+
+        scores.append(total)
+        if not done:
+            timed_out += 1
+        elif env.robot == env.find("G"):
+            delivered += 1
+        else:
+            trapped += 1
+
+    average = sum(scores) / len(scores)
+    return average, delivered, trapped, timed_out
+
+
 train()
 print()
 print("---- Trained robot, one game, no exploring ----")
 play_one_game()
+
+# ---- Head-to-head: 500 games each, no learning ----
+print()
+print("---- Head-to-head, 500 games each ----")
+for name, epsilon in [("Random robot ", 1.0), ("Trained robot", 0.0)]:
+    average, delivered, trapped, timed_out = evaluate(epsilon)
+    print(name, "| avg score:", round(average, 1),
+          "| delivered:", delivered,
+          "| trapped:", trapped,
+          "| timed out:", timed_out)
