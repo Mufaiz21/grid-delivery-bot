@@ -66,7 +66,7 @@ R . . # . .
 ## 🗺️ Roadmap
 
 - [x] **1. Project setup**: folder, virtual environment, `requirements.txt`
-- [ ] **2. Grid world**: map, robot position and movement rules *(in progress)*
+- [x] **2. Grid world**: map, robot position and movement rules 
 - [ ] **3. Rewards and a random baseline**: score a random bot over 500 episodes
 - [ ] **4. Q-learning**: Q-table, epsilon-greedy policy, learning loop
 - [ ] **5. Learning curves and edge cases**: plot reward and win rate, stress-test the setup
