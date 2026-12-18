@@ -72,15 +72,18 @@ class GridEnv:
         if self.robot == self.find("G") and self.has_package:
             self.done = True
 
+        # Rule 5: stepping on a trap = robot is lost, game over
+        if self.grid[new_r][new_c] == "T":
+            self.done = True
+
         return self.robot
 
 
 # ---- Test drive ----
 env = GridEnv()
 
-# Walk to P, then down to G
-path = ["right", "right", "down", "right", "right", "right",
-        "down", "down", "down", "down"]
+# Walk straight into the trap at (3, 2)
+path = ["down", "down", "right", "right", "down"]
 
 for action in path:
     env.move(action)
