@@ -90,18 +90,19 @@ class GridEnv:
         return self.robot, reward, self.done
 
 
-# ---- Test drive ----
-env = GridEnv()
-total = 0
+# ---- Test drive (only runs when you run this file directly) ----
+if __name__ == "__main__":
+    env = GridEnv()
+    total = 0
 
-# Walk to P, then down to G (the delivery path)
-path = ["right", "right", "down", "right", "right", "right",
-        "down", "down", "down", "down"]
+    # Walk to P, then down to G (the delivery path)
+    path = ["right", "right", "down", "right", "right", "right",
+            "down", "down", "down", "down"]
 
-for action in path:
-    robot, reward, done = env.move(action)
-    total += reward
-    print(action, "->", robot, "| reward:", round(reward, 1), "| done:", done)
+    for action in path:
+        robot, reward, done = env.move(action)
+        total += reward
+        print(action, "->", robot, "| reward:", round(reward, 1), "| done:", done)
 
-print("Total score:", round(total, 1))
-env.draw()
+    print("Total score:", round(total, 1))
+    env.draw()
