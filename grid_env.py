@@ -21,7 +21,13 @@ class GridEnv:
             "....#.",
             ".T...G",
         ]
+        self.reset()
+
+    def reset(self):
+        """Start a new game: robot back at S, not carrying the package."""
         self.robot = self.find("S")
+        self.has_package = False
+        return self.robot
 
     def find(self, symbol):
         """Search the map and return the (row, col) where a symbol is."""
@@ -56,19 +62,24 @@ class GridEnv:
             return self.robot
 
         self.robot = (new_r, new_c)
+
+        # Rule 3: stepping on P picks up the package
+        if self.robot == self.find("P"):
+            self.has_package = True
+
         return self.robot
 
 
 # ---- Test drive ----
 env = GridEnv()
-print("Robot starts at", env.robot)
+print("Start:", env.robot, "| has package:", env.has_package)
 
-for action in ["up", "right", "right", "right", "down"]:
-    old = env.robot
+for action in ["right", "right", "down", "right", "right", "right"]:
     env.move(action)
-    if env.robot == old:
-        print(action, "-> blocked! still at", old)
-    else:
-        print(action, "-> moved to", env.robot)
+    print(action, "->", env.robot, "| has package:", env.has_package)
 
 env.draw()
+
+print("--- reset ---")
+env.reset()
+print("After reset:", env.robot, "| has package:", env.has_package)
