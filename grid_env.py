@@ -27,6 +27,7 @@ class GridEnv:
         """Start a new game: robot back at S, not carrying the package."""
         self.robot = self.find("S")
         self.has_package = False
+        self.done = False
         return self.robot
 
     def find(self, symbol):
@@ -67,19 +68,22 @@ class GridEnv:
         if self.robot == self.find("P"):
             self.has_package = True
 
+        # Rule 4: stepping on G WITH the package = delivered, game over
+        if self.robot == self.find("G") and self.has_package:
+            self.done = True
+
         return self.robot
 
 
 # ---- Test drive ----
 env = GridEnv()
-print("Start:", env.robot, "| has package:", env.has_package)
 
-for action in ["right", "right", "down", "right", "right", "right"]:
+# Walk to P, then down to G
+path = ["right", "right", "down", "right", "right", "right",
+        "down", "down", "down", "down"]
+
+for action in path:
     env.move(action)
-    print(action, "->", env.robot, "| has package:", env.has_package)
+    print(action, "->", env.robot, "| package:", env.has_package, "| done:", env.done)
 
 env.draw()
-
-print("--- reset ---")
-env.reset()
-print("After reset:", env.robot, "| has package:", env.has_package)
