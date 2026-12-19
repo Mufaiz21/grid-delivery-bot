@@ -56,9 +56,9 @@ def update(state, action, reward, next_state, done):
     q_table[state][action] = old_score + ALPHA * (target - old_score)
 
 
-def train(epsilon_start=EPSILON_START, epsilon_min=EPSILON_MIN):
+def train(epsilon_start=EPSILON_START, epsilon_min=EPSILON_MIN, start_value=0.0):
     """Play many games, learning after every move."""
-    q_table[:] = 0       # wipe the notebook: start from zero knowledge
+    q_table[:] = start_value  # fill the notebook with a starting guess for every  move
     epsilon = epsilon_start
     scores = []          # total score of every game
     delivered = 0        # deliveries in the current block of 200 games
