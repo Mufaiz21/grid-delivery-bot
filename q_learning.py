@@ -153,17 +153,19 @@ def evaluate(epsilon, games=500):
     return average, delivered, trapped, timed_out
 
 
-train()
-print()
-print("---- Trained robot, one game, no exploring ----")
-play_one_game()
+# Only runs when you start THIS file directly (not when another file imports it)
+if __name__ == "__main__":
+    train()
+    print()
+    print("---- Trained robot, one game, no exploring ----")
+    play_one_game()
 
-# ---- Head-to-head: 500 games each, no learning ----
-print()
-print("---- Head-to-head, 500 games each ----")
-for name, epsilon in [("Random robot ", 1.0), ("Trained robot", 0.0)]:
-    average, delivered, trapped, timed_out = evaluate(epsilon)
-    print(name, "| avg score:", round(average, 1),
-          "| delivered:", delivered,
-          "| trapped:", trapped,
-          "| timed out:", timed_out)
+    # ---- Head-to-head: 500 games each, no learning ----
+    print()
+    print("---- Head-to-head, 500 games each ----")
+    for name, epsilon in [("Random robot ", 1.0), ("Trained robot", 0.0)]:
+        average, delivered, trapped, timed_out = evaluate(epsilon)
+        print(name, "| avg score:", round(average, 1),
+              "| delivered:", delivered,
+              "| trapped:", trapped,
+              "| timed out:", timed_out)
