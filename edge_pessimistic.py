@@ -11,11 +11,11 @@ def smooth(scores):
     return np.convolve(scores, np.ones(WINDOW) / WINDOW, mode="valid")
 
 print("==== Pessimistic start + normal exploring ====")
-normal = train(epsilon_start=1.0, epsilon_min=0.05, start_value=START)
+normal, _ = train(epsilon_start=1.0, epsilon_min=0.05, start_value=START)
 
 print()
 print("==== Pessimistic start + never explore ====")
-no_explore = train(epsilon_start=0.0, epsilon_min=0.0, start_value=START)
+no_explore, _ = train(epsilon_start=0.0, epsilon_min=0.0, start_value=START)
 
 x = range(WINDOW - 1, len(normal))
 

@@ -3,31 +3,39 @@ import numpy as np
 import matplotlib.pyplot as plt
 from q_learning import train
 
-# Train the robot and get the total score of every game
-scores = train()
+# Train the robot: get the score of every game, and whether it delivered (1) or not (0)
+scores, wins = train()
 
-# Moving average: the average of each 50 games in a row, to smooth out the noise
 WINDOW = 50
-moving_avg = np.convolve(scores, np.ones(WINDOW) / WINDOW, mode="valid")
 
-plt.figure(figsize=(10, 5))
+def smooth(values):
+    """Average of each 50 games in a row."""
+    return np.convolve(values, np.ones(WINDOW) / WINDOW, mode="valid")
 
-# Raw score of every game (noisy, so light gray)
-plt.plot(scores, color="lightgray", label="Score each game")
+x = range(WINDOW - 1, len(scores))
+win_rate = smooth(wins) * 100   # fraction of 1s -> percent
 
-# Smoothed trend (starts at game 50, the first point with 50 games behind it)
-plt.plot(range(WINDOW - 1, len(scores)), moving_avg,
-         color="blue", label="Average of last 50 games")
+# Two charts stacked on top of each other, sharing the same game-number axis
+fig, (top, bottom) = plt.subplots(2, 1, figsize=(10, 8), sharex=True)
 
-# Reference lines
-plt.axhline(18.0, color="green", linestyle="--", label="Best possible (18.0)")
-plt.axhline(-15.5, color="red", linestyle="--", label="Random robot (-15.5)")
+# ---- Top: reward ----
+top.plot(scores, color="lightgray", label="Score each game")
+top.plot(x, smooth(scores), color="blue", label="Average of last 50 games")
+top.axhline(18.0, color="green", linestyle="--", label="Best possible (18.0)")
+top.axhline(-15.5, color="red", linestyle="--", label="Random robot (-15.5)")
+top.set_ylabel("Total score")
+top.set_title("How the robot learned to deliver")
+top.legend()
 
-plt.xlabel("Game number")
-plt.ylabel("Total score")
-plt.title("How the robot learned to deliver")
-plt.legend()
+# ---- Bottom: win rate ----
+bottom.plot(x, win_rate, color="purple", label="Delivered, last 50 games")
+bottom.axhline(100, color="green", linestyle="--", label="Every game (100%)")
+bottom.axhline(5, color="red", linestyle="--", label="Random robot (~5%)")
+bottom.set_ylim(0, 105)
+bottom.set_xlabel("Game number")
+bottom.set_ylabel("Win rate (%)")
+bottom.legend()
+
 plt.tight_layout()
-
-plt.savefig("learning_curve.png")   # save the picture to a file
-plt.show()                          # open a window with the chart
+plt.savefig("learning_curve.png")
+plt.show()

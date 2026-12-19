@@ -61,6 +61,7 @@ def train(epsilon_start=EPSILON_START, epsilon_min=EPSILON_MIN, start_value=0.0)
     q_table[:] = start_value  # fill the notebook with a starting guess for every  move
     epsilon = epsilon_start
     scores = []          # total score of every game
+    wins = []            # 1 if that game was a delivery, 0 if not
     delivered = 0        # deliveries in the current block of 200 games
 
     for episode in range(EPISODES):
@@ -84,6 +85,9 @@ def train(epsilon_start=EPSILON_START, epsilon_min=EPSILON_MIN, start_value=0.0)
         scores.append(total)
         if done and env.robot == env.find("G"):
             delivered += 1
+            wins.append(1)
+        else:
+            wins.append(0)
 
         # Explore a bit less next game
         epsilon = max(epsilon_min, epsilon * EPSILON_DECAY)
@@ -96,8 +100,7 @@ def train(epsilon_start=EPSILON_START, epsilon_min=EPSILON_MIN, start_value=0.0)
                   "| delivered:", delivered, "/ 200",
                   "| epsilon:", round(epsilon, 2))
             delivered = 0
-
-    return scores
+    return scores, wins
 
 
 def play_one_game():
