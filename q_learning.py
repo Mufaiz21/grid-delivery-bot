@@ -56,9 +56,10 @@ def update(state, action, reward, next_state, done):
     q_table[state][action] = old_score + ALPHA * (target - old_score)
 
 
-def train():
+def train(epsilon_start=EPSILON_START, epsilon_min=EPSILON_MIN):
     """Play many games, learning after every move."""
-    epsilon = EPSILON_START
+    q_table[:] = 0       # wipe the notebook: start from zero knowledge
+    epsilon = epsilon_start
     scores = []          # total score of every game
     delivered = 0        # deliveries in the current block of 200 games
 
@@ -85,7 +86,7 @@ def train():
             delivered += 1
 
         # Explore a bit less next game
-        epsilon = max(EPSILON_MIN, epsilon * EPSILON_DECAY)
+        epsilon = max(epsilon_min, epsilon * EPSILON_DECAY)
 
         # Progress report every 200 games
         if (episode + 1) % 200 == 0:
